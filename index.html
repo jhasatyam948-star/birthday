@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Romantic Birthday Celebration 💕</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { margin: 0; background: #1a0b0d; color: white; font-family: 'Poppins', sans-serif; }
+    .glow { text-shadow: 0 0 15px #ff4da6, 0 0 30px #ff4da6; }
+    .romantic-btn {
+      background: linear-gradient(135deg, #ff4da6, #ff0066);
+      box-shadow: 0 0 15px #ff4da6, 0 0 30px #ff1a75;
+    }
+    .glass {
+      backdrop-filter: blur(12px) saturate(180%);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .stars {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: transparent url("https://www.transparenttextures.com/patterns/hearts.png") repeat;
+      animation: moveStars 100s linear infinite;
+      opacity: 0.45;
+    }
+    @keyframes moveStars { from {background-position: 0 0;} to {background-position: -5000px 2000px;} }
+    .photo:hover { transform: scale(1.03) rotate(0.5deg); transition: all 0.35s ease-in-out; }
+    canvas { position: absolute; top: 0; left: 0; }
+
+    /* --- Video thumbnails --- */
+    .video-card { border-radius: 12px; overflow: hidden; transition: all 0.4s ease; }
+    .romantic-video {
+      width: 200px; height: 120px; object-fit: cover;
+      cursor: pointer; transition: all 0.4s ease;
+    }
+    .romantic-video.active {
+      width: 100%; height: auto; max-height: 480px;
+    }
+    .video-title { font-weight: 700; color: #ffd6ea; }
+  </style>
+</head>
+<body>
+
+  <!-- SECTION 1: Countdown -->
+  <section id="countdownSection" class="flex items-center justify-center h-screen relative text-center bg-gradient-to-br from-pink-900 via-purple-900 to-red-900">
+    <div class="stars"></div>
+    <div class="z-10">
+      <h1 class="text-5xl md:text-7xl font-bold glow text-pink-400 mb-6">💕 Welcome Birthday Girl Anjali 💕</h1>
+      <div id="countdown" class="text-4xl md:text-6xl font-mono text-pink-300 glow mb-10"></div>
+      <button onclick="celebrate()" 
+              class="px-8 py-4 rounded-2xl text-2xl font-bold text-white romantic-btn hover:scale-110 transition-transform">
+        Celebrate 🎉
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Photos -->
+  <section id="photosSection" class="hidden min-h-screen flex flex-col items-center justify-center p-8 text-white bg-gradient-to-br from-purple-800 via-pink-900 to-red-800">
+    <h1 class="text-5xl md:text-6xl font-bold text-pink-400 glow mb-8">Our Memories Together 💖</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-full max-w-6xl">
+      <!-- Image 1 -->
+      <div class="glass rounded-2xl p-2 photo cursor-pointer" onclick="showNote('The first time jab maine tumhara ye photo dekha tha on your WhatsApp DP it will always remind me that ki mai kitna lucky tha jo tumse baat kiya 💕')">
+        <img src="./1.jpg" class="rounded-2xl w-full h-96 object-cover"/>
+      </div>
+
+      <!-- Image 2 -->
+      <div class="glass rounded-2xl p-2 photo cursor-pointer" onclick="showNote('Ye photo jab ham ek dusre ko jaan gaye the jab bahar baith ke gana suunke khaake padhte the yaad hai 😂')">
+        <img src="./2.jpg" class="rounded-2xl w-full h-96 object-cover"/>
+      </div>
+
+      <!-- Image 3 -->
+      <div class="glass rounded-2xl p-2 photo cursor-pointer" onclick="showNote('Ye jab mera exam tha aur ham dono sath mai padhte the baat karte the gana sunte the tum mere liye chips leke aate thi pani bhaar deti the aur mera jo vi exam ka pressure tha woh khtm kar deti the cutie 🥺')">
+        <img src="./3.jpg" class="rounded-2xl w-full h-96 object-cover"/>
+      </div>
+    </div>
+
+    <div class="flex gap-4 mt-10">
+      <button onclick="goTo('countdownSection')" 
+              class="px-6 py-3 rounded-xl text-lg font-bold text-white romantic-btn hover:scale-105 transition">⬅ Back</button>
+
+      <button id="toVideosBtn" onclick="goTo('videosSection')" 
+              class="px-8 py-4 rounded-2xl text-2xl font-bold text-white romantic-btn hover:scale-110 transition-transform">
+        Next Surprise 🎇
+      </button>
+    </div>
+
+    <!-- Popup -->
+    <div id="popup" class="hidden fixed inset-0 flex items-center justify-center bg-black/70 z-50">
+      <div class="glass rounded-2xl p-8 text-center max-w-sm text-lg text-pink-200">
+        <p id="note"></p>
+        <button onclick="closeNote()" class="mt-4 px-6 py-2 romantic-btn rounded-xl font-bold hover:scale-105 transition">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Videos Page -->
+  <section id="videosSection" class="hidden min-h-screen flex flex-col items-center justify-start p-8 pt-12 text-white bg-gradient-to-br from-pink-950 via-purple-900 to-red-800">
+    <h1 class="text-4xl md:text-5xl font-bold text-pink-300 glow mb-6">Sweet Videos for You 💕</h1>
+    <p class="text-pink-200 mb-6 max-w-3xl text-center">Click any video to play — it will expand. Birthday music pauses while videos play and resumes after.</p>
+
+    <div class="w-full max-w-4xl grid grid-cols-2 sm:grid-cols-3 gap-6">
+
+      <div class="glass p-3 rounded-2xl video-card text-center">
+        <div class="video-title mb-1">Video 1</div>
+        <video class="romantic-video" controls preload="metadata" src="./video1.mp4"></video>
+      </div>
+
+      <div class="glass p-3 rounded-2xl video-card text-center">
+        <div class="video-title mb-1">Video 2</div>
+        <video class="romantic-video" controls preload="metadata" src="./video2.mp4"></video>
+      </div>
+
+      <div class="glass p-3 rounded-2xl video-card text-center">
+        <div class="video-title mb-1">Video 3</div>
+        <video class="romantic-video" controls preload="metadata" src="./video3.mp4"></video>
+      </div>
+
+      <div class="glass p-3 rounded-2xl video-card text-center">
+        <div class="video-title mb-1">Video 4</div>
+        <video class="romantic-video" controls preload="metadata" src="./video4.mp4"></video>
+      </div>
+
+      <div class="glass p-3 rounded-2xl video-card text-center">
+        <div class="video-title mb-1">Video 5</div>
+        <video class="romantic-video" controls preload="metadata" src="./video5.mp4"></video>
+      </div>
+    </div>
+
+    <div class="flex gap-4 mt-8">
+      <button onclick="goTo('photosSection')" 
+              class="px-6 py-3 rounded-xl text-lg font-bold text-white romantic-btn hover:scale-105 transition">⬅ Back</button>
+
+      <button onclick="openFinal()" 
+              class="px-8 py-4 rounded-2xl text-2xl font-bold text-white romantic-btn hover:scale-110 transition-transform">
+        Open Final Surprise 🎆
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Final Celebration -->
+  <section id="celebrationSection" class="hidden relative h-screen flex flex-col items-center justify-center bg-black text-center px-6">
+    <canvas id="fireworks"></canvas>
+    <div class="relative z-10 max-w-4xl">
+      <h1 class="text-3xl md:text-5xl font-bold text-pink-300 glow leading-relaxed">
+        Hello babes — HAPPIEST BIRTHDAY Once again 💕
+      </h1>
+
+      <p class="mt-6 text-lg md:text-2xl text-pink-200 leading-relaxed">
+        Hopefully tumhe aacha laga hoga... aab kya he kahu tumhara baare mai sab toh itne baar bol he diya hu.  
+        But I like to thank you to be with me for this 1 year — it was like a dream.  
+      </p>
+
+      <p class="mt-6 text-lg md:text-2xl text-pink-200 leading-relaxed">
+        Tumne meri life mai ek naya flavour dal diya 💖 Bahut enjoy kiya tumhara sath har ek moment,  
+        and it will continue forever ♾️
+      </p>
+
+      <p class="mt-6 text-lg md:text-2xl text-pink-200 leading-relaxed">
+        Gift mai bas yehi bol skata hu ki mai tumhare har ek pal mai sath dunga my cutie ❤️  
+        Love you babes, you are irreplaceable ❤️
+      </p>
+    </div>
+
+    <div class="mt-8 flex gap-4 z-10">
+      <button onclick="goTo('videosSection')" class="px-6 py-3 rounded-xl text-lg font-bold text-white romantic-btn hover:scale-105 transition">⬅ Back</button>
+    </div>
+  </section>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="./birthday.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    function goTo(sectionId) {
+      if (document.getElementById('videosSection') && sectionId !== 'videosSection') pauseAllVideos();
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(sectionId).classList.remove('hidden');
+      if (sectionId === 'celebrationSection') resumeBgIfNoVideoPlaying();
+    }
+
+    function celebrate() {
+      goTo('photosSection');
+      const music = document.getElementById('bgMusic');
+      music.play().catch(()=>{});
+    }
+
+    // Countdown
+    const targetDate = new Date("2025-09-04T00:00:00");
+    const countdownEl = document.getElementById("countdown");
+    function updateCountdown() {
+      const now = new Date();
+      const diff = targetDate - now;
+      if (diff <= 0) { countdownEl.innerHTML = "🎂 It's Time to Celebrate! 🎂"; return; }
+      const d = Math.floor(diff/(1000*60*60*24));
+      const h = Math.floor((diff/(1000*60*60))%24);
+      const m = Math.floor((diff/(1000*60))%60);
+      const s = Math.floor((diff/1000)%60);
+      countdownEl.innerHTML = `${d}d ${h}h ${m}m ${s}s`;
+    }
+    setInterval(updateCountdown,1000); updateCountdown();
+
+    function showNote(msg){ document.getElementById("note").innerText=msg; document.getElementById("popup").classList.remove("hidden"); }
+    function closeNote(){ document.getElementById("popup").classList.add("hidden"); }
+
+    const videos = Array.from(document.querySelectorAll('.romantic-video'));
+    const bgMusic = document.getElementById('bgMusic');
+
+    videos.forEach(v=>{
+      v.addEventListener('play', function(){
+        bgMusic.pause();
+        // shrink all others
+        videos.forEach(other=>{
+          if(other!==v){ other.pause(); other.classList.remove("active"); }
+        });
+        // enlarge current
+        v.classList.add("active");
+      });
+      v.addEventListener('pause', function(){
+        v.classList.remove("active");
+        if(!videos.some(vid=>!vid.paused&&!vid.ended&&vid.currentTime>0)){
+          bgMusic.play().catch(()=>{});
+        }
+      });
+      v.addEventListener('ended', function(){
+        v.classList.remove("active");
+        if(!videos.some(vid=>!vid.paused&&!vid.ended&&vid.currentTime>0)){
+          bgMusic.play().catch(()=>{});
+        }
+      });
+    });
+
+    function pauseAllVideos(){ videos.forEach(v=>{ if(!v.paused) v.pause(); v.classList.remove("active"); }); }
+    function resumeBgIfNoVideoPlaying(){ if(!videos.some(v=>!v.paused&&!v.ended&&v.currentTime>0)){ bgMusic.play().catch(()=>{}); } }
+    function openFinal(){ pauseAllVideos(); bgMusic.play().catch(()=>{}); goTo('celebrationSection'); }
+
+    // Fireworks
+    const canvas=document.getElementById("fireworks"); const ctx=canvas?canvas.getContext("2d"):null;
+    let w=window.innerWidth,h=window.innerHeight;
+    if(canvas&&ctx){ canvas.width=w;canvas.height=h; const fireworks=[],particles=[];
+      function random(min,max){return Math.random()*(max-min)+min;}
+      class Firework{constructor(){this.x=Math.random()*w;this.y=h;this.targetY=random(h/4,h/2);this.color=`hsl(${Math.floor(random(330,360))},100%,60%)`;this.speed=3;this.done=false;}
+        update(){this.y-=this.speed;if(this.y<=this.targetY){this.done=true;for(let i=0;i<90;i++)particles.push(new Particle(this.x,this.y,this.color));}}
+        draw(){ctx.beginPath();ctx.arc(this.x,this.y,3,0,Math.PI*2);ctx.fillStyle=this.color;ctx.fill();}}
+      class Particle{constructor(x,y,color){this.x=x;this.y=y;this.color=color;this.angle=random(0,Math.PI*2);this.speed=random(1,6);this.alpha=1;this.decay=random(0.01,0.03);}
+        update(){this.x+=Math.cos(this.angle)*this.speed;this.y+=Math.sin(this.angle)*this.speed+0.3;this.alpha-=this.decay;}
+        draw(){ctx.beginPath();ctx.arc(this.x,this.y,2,0,Math.PI*2);ctx.fillStyle=this.color.replace('hsl','hsla').replace(')',`,`+this.alpha+`)`);ctx.fill();}}
+      function animate(){ctx.fillStyle="rgba(0,0,0,0.2)";ctx.fillRect(0,0,w,h);
+        if(Math.random()<0.06)fireworks.push(new Firework());
+        fireworks.forEach((fw,i)=>{fw.update();fw.draw();if(fw.done)fireworks.splice(i,1);});
+        particles.forEach((p,i)=>{p.update();p.draw();if(p.alpha<=0)particles.splice(i,1);});
+        requestAnimationFrame(animate);}
+      animate(); window.addEventListener('resize',()=>{w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;});
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{ goTo('countdownSection'); });
+  </script>
+</body>
+</html>
